@@ -1,0 +1,2 @@
+import { CreatorForm } from "@/components/CreatorForm";
+export default function Send(){return <div className="container-page py-12"><div className="mx-auto max-w-4xl"><p className="eyebrow">Send a parcel</p><h1 className="mt-2 text-4xl font-black">Where does it need to go?</h1><p className="mb-8 mt-3 text-slate-600">We only show public route details. Receiver information stays private.</p><CreatorForm kind="parcel"/></div></div>}

@@ -1,0 +1,2 @@
+import { DashboardShell } from "@/components/DashboardShell";import { BookingList } from "@/components/BookingList";
+export default function Deliveries(){return <DashboardShell title="My deliveries" subtitle="Track every parcel from request to handoff."><div className="mb-5 flex gap-2">{["Pending","Active","Completed","Cancelled"].map((x,i)=><button className={`rounded-xl px-4 py-2 text-sm font-semibold ${i===0?"bg-brand-600 text-white":"bg-white"}`} key={x}>{x}</button>)}</div><BookingList/></DashboardShell>}

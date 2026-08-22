@@ -1,0 +1,2 @@
+import { CreatorForm } from "@/components/CreatorForm";
+export default function NewJourney(){return <div className="container-page py-12"><div className="mx-auto max-w-4xl"><p className="eyebrow">Post a journey</p><h1 className="mt-2 text-4xl font-black">Share where you are already going</h1><p className="mb-8 mt-3 text-slate-600">Your journey comes first. Choose the spare capacity you are comfortable offering.</p><CreatorForm kind="journey"/></div></div>}
