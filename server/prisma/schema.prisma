@@ -1,0 +1,196 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+enum VerificationStatus {
+  UNVERIFIED
+  PENDING
+  VERIFIED
+  REJECTED
+}
+enum VehicleVerificationStatus {
+  UNVERIFIED
+  PENDING
+  VERIFIED
+}
+enum TransportMode {
+  CAR
+  MOTORCYCLE
+  BUS
+  TRAIN
+  OTHER
+}
+enum JourneyStatus {
+  ACTIVE
+  FULL
+  CANCELLED
+  COMPLETED
+  EXPIRED
+}
+enum ParcelStatus {
+  OPEN
+  MATCHED
+  BOOKED
+  COMPLETED
+  CANCELLED
+}
+enum BookingStatus {
+  REQUESTED
+  ACCEPTED
+  AWAITING_PICKUP
+  PICKED_UP
+  IN_TRANSIT
+  DELIVERED
+  CANCELLED
+  DISPUTED
+}
+enum BookingLegStatus {
+  PENDING
+  ACCEPTED
+  PICKED_UP
+  IN_TRANSIT
+  DELIVERED
+  CANCELLED
+}
+
+model User {
+  id                            String             @id @default(cuid())
+  firstName                     String
+  lastName                      String
+  email                         String             @unique
+  phone                         String?
+  passwordHash                  String
+  role                          UserRole           @default(USER)
+  profilePhoto                  String?
+  phoneVerified                 Boolean            @default(false)
+  emailVerified                 Boolean            @default(false)
+  identityVerificationStatus    VerificationStatus @default(UNVERIFIED)
+  carrierOnboardingCompleted    Boolean            @default(false)
+  averageRating                 Float?
+  completedDeliveries           Int                @default(0)
+  createdAt                     DateTime           @default(now())
+  updatedAt                     DateTime           @updatedAt
+  carrierProfile                CarrierProfile?
+  journeys                      Journey[]
+  parcelRequests                ParcelRequest[]
+  bookings                      Booking[]
+  bookingLegs                   BookingLeg[]
+}
+
+model CarrierProfile {
+  id                        String                    @id @default(cuid())
+  userId                    String                    @unique
+  transportModes            TransportMode[]
+  vehicleType               String?
+  vehicleModel              String?
+  vehicleRegistration       String?
+  vehicleVerificationStatus VehicleVerificationStatus @default(UNVERIFIED)
+  maxParcelWeightKg         Float
+  maxPackageSize            String                    @default("MEDIUM")
+  acceptedParcelCategories  String[]
+  acceptsFragile            Boolean                   @default(false)
+  maxDetourKm               Float?
+  safetyAgreement           Boolean
+  onboardingCompleted       Boolean                   @default(true)
+  createdAt                 DateTime                  @default(now())
+  updatedAt                 DateTime                  @updatedAt
+  user                      User                      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Journey {
+  id                       String          @id @default(cuid())
+  carrierId                String
+  originCity               String
+  originLocality           String?
+  destinationCity          String
+  destinationLocality      String?
+  travelDate               DateTime
+  departureTime            String
+  expectedArrivalTime      String?
+  transportMode            TransportMode
+  availableWeightKg        Float
+  maxLengthCm              Float?
+  maxWidthCm               Float?
+  maxHeightCm              Float?
+  acceptedParcelCategories String[]
+  pickupFlexibility        String?
+  dropoffFlexibility       String?
+  maxDetourKm              Float?
+  price                    Float
+  notes                    String?
+  status                   JourneyStatus   @default(ACTIVE)
+  createdAt                DateTime        @default(now())
+  updatedAt                DateTime        @updatedAt
+  carrier                  User            @relation(fields: [carrierId], references: [id], onDelete: Cascade)
+  bookingLegs              BookingLeg[]
+  @@index([originCity, destinationCity, travelDate, status])
+}
+
+model ParcelRequest {
+  id                       String       @id @default(cuid())
+  senderId                 String
+  title                    String
+  originCity               String
+  originLocality           String?
+  destinationCity          String
+  destinationLocality      String?
+  pickupDate               DateTime
+  earliestPickupTime       String?
+  latestDeliveryTime       String?
+  category                 String
+  description              String?
+  weightKg                 Float
+  lengthCm                 Float?
+  widthCm                  Float?
+  heightCm                 Float?
+  declaredValue            Float?
+  fragile                  Boolean      @default(false)
+  receiverName             String
+  receiverPhone            String
+  contentsDeclared         Boolean
+  prohibitedItemsConfirmed Boolean
+  status                   ParcelStatus @default(OPEN)
+  createdAt                DateTime     @default(now())
+  updatedAt                DateTime     @updatedAt
+  sender                   User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  bookings                 Booking[]
+  @@index([senderId, status])
+}
+
+model Booking {
+  id              String        @id @default(cuid())
+  senderId        String
+  parcelRequestId String
+  totalPrice      Float
+  status          BookingStatus @default(REQUESTED)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  sender          User          @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  parcelRequest   ParcelRequest @relation(fields: [parcelRequestId], references: [id])
+  legs            BookingLeg[]
+  @@index([senderId, status])
+}
+
+model BookingLeg {
+  id        String           @id @default(cuid())
+  bookingId String
+  journeyId String
+  carrierId String
+  sequence  Int              @default(1)
+  status    BookingLegStatus @default(PENDING)
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+  booking   Booking          @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  journey   Journey          @relation(fields: [journeyId], references: [id])
+  carrier   User             @relation(fields: [carrierId], references: [id])
+  @@index([carrierId, status])
+}

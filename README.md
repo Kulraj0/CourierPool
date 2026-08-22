@@ -18,7 +18,7 @@ The prototype intentionally excludes payments, real KYC, government IDs, GPS, pr
 
 - Client: Next.js App Router, React, TypeScript, Tailwind CSS
 - API: Express, TypeScript, Zod validation
-- Data: MongoDB with Mongoose
+- Data: Neon PostgreSQL with Prisma
 - Auth: bcrypt password hashing, JWT session cookie
 
 ## Structure
@@ -30,14 +30,16 @@ server/   Express API, models, middleware, routes, and seed script
 
 ## Setup
 
-Requirements: Node.js 20+, npm, and MongoDB 7+ (local or Atlas).
+Requirements: Node.js 20+, npm, and a Neon PostgreSQL project.
 
 1. Copy `.env.example` to `.env` in the repository root.
-2. Set a long random `JWT_SECRET` and your `MONGODB_URI`.
+2. Set a long random `JWT_SECRET` and your pooled Neon `DATABASE_URL`.
 3. Install packages: `npm install`
-4. Seed development data: `npm run seed`
-5. Start both apps: `npm run dev`
-6. Open `http://localhost:3000`. The API runs at `http://localhost:4000`.
+4. Generate the Prisma client: `npm run db:generate -w server`
+5. Apply the relational schema: `npm run db:push -w server`
+6. Seed development data: `npm run seed`
+7. Start both apps: `npm run dev`
+8. Open `http://localhost:3000`. The API runs at `http://localhost:4000`.
 
 Next.js reads public variables from `client/.env.local`. If the API is not at the default URL, add:
 

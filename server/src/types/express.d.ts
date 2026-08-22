@@ -1,7 +1,6 @@
-import type { HydratedDocument } from "mongoose";
-import type { IUser } from "../models/User.js";
+import type { User } from "@prisma/client";
 
 declare global {
-  namespace Express { interface Request { user?: HydratedDocument<IUser>; } }
+  namespace Express { interface Request { user?: User; } }
 }
 export {};
