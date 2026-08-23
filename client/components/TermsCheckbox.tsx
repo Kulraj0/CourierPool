@@ -1,0 +1,2 @@
+import Link from "next/link";
+export function TermsCheckbox({name="termsAccepted"}:{name?:string}){return <label className="flex items-start gap-3 rounded-xl border bg-slate-50 p-4 text-sm leading-6"><input className="mt-1" type="checkbox" name={name} required/><span>I have read and agree to the <Link className="font-bold text-brand-700 underline" href="/terms" target="_blank">Terms and Conditions</Link>, including parcel declarations, prohibited-items rules, privacy processing and marketplace responsibilities.</span></label>}

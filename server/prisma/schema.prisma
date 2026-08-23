@@ -79,11 +79,15 @@ model User {
   completedDeliveries           Int                @default(0)
   createdAt                     DateTime           @default(now())
   updatedAt                     DateTime           @updatedAt
+  termsAcceptedAt               DateTime?
   carrierProfile                CarrierProfile?
   journeys                      Journey[]
   parcelRequests                ParcelRequest[]
   bookings                      Booking[]
   bookingLegs                   BookingLeg[]
+  sentMessages                  Message[]          @relation("SentMessages")
+  receivedMessages              Message[]          @relation("ReceivedMessages")
+  reports                       JourneyReport[]
 }
 
 model CarrierProfile {
@@ -114,6 +118,7 @@ model Journey {
   destinationCity          String
   destinationLocality      String?
   travelDate               DateTime
+  arrivalDate              DateTime?
   departureTime            String
   expectedArrivalTime      String?
   transportMode            TransportMode
@@ -127,11 +132,16 @@ model Journey {
   maxDetourKm              Float?
   price                    Float
   notes                    String?
+  routeConfirmed           Boolean         @default(false)
+  suggestedStopovers       String?
+  acceptsMultipleParcels   Boolean         @default(false)
   status                   JourneyStatus   @default(ACTIVE)
   createdAt                DateTime        @default(now())
   updatedAt                DateTime        @updatedAt
   carrier                  User            @relation(fields: [carrierId], references: [id], onDelete: Cascade)
   bookingLegs              BookingLeg[]
+  messages                 Message[]
+  reports                  JourneyReport[]
   @@index([originCity, destinationCity, travelDate, status])
 }
 
@@ -146,6 +156,7 @@ model ParcelRequest {
   pickupDate               DateTime
   earliestPickupTime       String?
   latestDeliveryTime       String?
+  transportPreference      String       @default("ANY MODE")
   category                 String
   description              String?
   weightKg                 Float
@@ -193,4 +204,28 @@ model BookingLeg {
   journey   Journey          @relation(fields: [journeyId], references: [id])
   carrier   User             @relation(fields: [carrierId], references: [id])
   @@index([carrierId, status])
+}
+
+model Message {
+  id          String   @id @default(cuid())
+  journeyId   String
+  senderId    String
+  recipientId String
+  message     String
+  createdAt   DateTime @default(now())
+  journey     Journey  @relation(fields: [journeyId], references: [id], onDelete: Cascade)
+  sender      User     @relation("SentMessages", fields: [senderId], references: [id])
+  recipient   User     @relation("ReceivedMessages", fields: [recipientId], references: [id])
+  @@index([journeyId, createdAt])
+}
+
+model JourneyReport {
+  id         String   @id @default(cuid())
+  journeyId  String
+  reporterId String
+  reason     String
+  createdAt  DateTime @default(now())
+  journey    Journey  @relation(fields: [journeyId], references: [id], onDelete: Cascade)
+  reporter   User     @relation(fields: [reporterId], references: [id])
+  @@index([journeyId, createdAt])
 }
