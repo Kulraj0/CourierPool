@@ -3,7 +3,7 @@ services:
     name: courierpool-api-kulraj-5141
     runtime: node
     plan: free
-    buildCommand: npm install --include=dev && npm run db:generate -w server && npm run build -w server && npm run db:push -w server
+    buildCommand: npm install --production=false && npm run db:generate -w server && npm run build -w server && npm run db:push -w server
     startCommand: npm run start -w server
     healthCheckPath: /api/health
     envVars:
@@ -21,7 +21,7 @@ services:
     name: courierpool-kulraj-5141
     runtime: node
     plan: free
-    buildCommand: npm install --include=dev && npm run build -w client
+    buildCommand: npm install --production=false && npm run build -w client
     startCommand: npm run start -w client
     envVars:
       - key: NODE_VERSION
