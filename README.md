@@ -71,6 +71,17 @@ npm run seed
 
 ## Security notes
 
+## Public deployment from GitHub
+
+The repository includes `render.yaml`, which creates two Git-connected Render services: the Next.js website and Express API. Neon remains the database. Create a Render Blueprint from this repository and provide `DATABASE_URL` when prompted; Render generates `JWT_SECRET` automatically. Each push to the connected branch triggers a deployment.
+
+- Website: `https://courierpool-kulraj.onrender.com`
+- API: `https://courierpool-api-kulraj.onrender.com/api`
+
+Never commit `.env` or the Neon connection string to GitHub.
+
+## Security notes
+
 Passwords are never returned by the API. Protected endpoints validate authentication and ownership, booking access is limited to participants, and public journey responses do not contain receiver details. Prototype verification is simulated; do not enter real KYC documents.
 
 ## Next iterations
