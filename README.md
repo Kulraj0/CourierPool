@@ -75,8 +75,8 @@ npm run seed
 
 The repository includes `render.yaml`, which creates two Git-connected Render services: the Next.js website and Express API. Neon remains the database. Create a Render Blueprint from this repository and provide `DATABASE_URL` when prompted; Render generates `JWT_SECRET` automatically. Each push to the connected branch triggers a deployment.
 
-- Website: `https://courierpool-kulraj-5141.onrender.com`
-- API: `https://courierpool-api-kulraj-5141.onrender.com/api`
+- Website: `https://courierpool-kulraj-5141-5141.onrender.com`
+- API: `https://courierpool-api-kulraj-5141-5141.onrender.com/api`
 
 Never commit `.env` or the Neon connection string to GitHub.
 
