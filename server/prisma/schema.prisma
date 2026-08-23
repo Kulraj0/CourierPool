@@ -156,7 +156,7 @@ model ParcelRequest {
   pickupDate               DateTime
   earliestPickupTime       String?
   latestDeliveryTime       String?
-  transportPreference      String       @default("ANY MODE")
+  transportPreference      String       @default("PRIVATE VEHICLE")
   category                 String
   description              String?
   weightKg                 Float
